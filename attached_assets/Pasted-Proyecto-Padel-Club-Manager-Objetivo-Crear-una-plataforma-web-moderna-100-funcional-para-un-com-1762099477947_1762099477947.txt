@@ -1,0 +1,174 @@
+Proyecto: Padel Club Manager
+Objetivo: Crear una plataforma web moderna, 100% funcional, para un complejo de pádel con múltiples canchas, manejo de usuarios y un panel de administración completo.
+
+Tecnologías:
+
+Frontend: React + Vite + TypeScript + TailwindCSS + Shadcn/UI + Framer Motion
+
+Backend: Supabase (Auth, Database, Storage, RLS habilitado)
+
+Diseño: moderno, deportivo, con estética limpia (verdes + tonos oscuros + detalles luminosos tipo EtherCode)
+
+Roles:
+
+Jugador (User): puede registrarse, ver canchas, reservar horarios, editar su perfil, y ver su historial de reservas.
+
+Administrador (Admin): puede crear/editar/eliminar canchas, aprobar o cancelar reservas, gestionar usuarios, y en el futuro crear torneos y rankings.
+
+Sin integración de pagos todavía, pero dejar componentes y hooks listos para integrar MercadoPago más adelante.
+
+🏗️ Estructura de la App
+1. Landing Page
+
+Sección hero con foto o video del complejo, CTA “Reservar cancha ahora”.
+
+Información del lugar (dirección, horarios, precios).
+
+Galería de imágenes de las canchas y espacios recreativos.
+
+Próximamente: “Bar y Confitería” (sección con “en desarrollo”).
+
+Footer con redes sociales, contacto y logo de EtherCode.
+
+2. Autenticación
+
+Login / Registro con Supabase Auth (email + password).
+
+Página de perfil con foto, nombre, teléfono, historial de reservas.
+
+Validación de rol para diferenciar admin y user.
+
+Middleware que proteja rutas del panel admin.
+
+3. Dashboard Usuario (Jugador)
+
+Lista de canchas con disponibilidad en tiempo real.
+
+Calendario o vista semanal con horarios disponibles.
+
+Botón “Reservar” → crea reserva asociada al usuario en la base.
+
+Historial de reservas.
+
+Opción “Cancelar” (solo si faltan >2 horas).
+
+Sección “Mis estadísticas” (placeholder para futuras mejoras).
+
+4. Dashboard Admin
+
+Panel principal con KPIs (reservas del día, usuarios activos, ocupación).
+
+CRUD completo de Canchas: nombre, tipo (césped / cemento), imagen, descripción, horario de apertura/cierre.
+
+CRUD de Reservas: aprobar, cancelar, editar.
+
+Gestión de Usuarios (bloquear / cambiar rol).
+
+Logs de actividad (reservas creadas, canceladas, etc.).
+
+Preparado para módulo de torneos:
+
+Crear torneo (nombre, fecha, tipo, jugadores).
+
+Ranking (tabla con puntos, partidos ganados, etc.).
+
+Visualización pública de los rankings.
+
+5. Base de Datos Supabase
+
+Tablas recomendadas:
+
+-- Usuarios (vinculado con auth.users)
+CREATE TABLE profiles (
+  id UUID PRIMARY KEY REFERENCES auth.users(id),
+  full_name TEXT,
+  phone TEXT,
+  avatar_url TEXT,
+  role TEXT DEFAULT 'user',
+  created_at TIMESTAMP DEFAULT now()
+);
+
+-- Canchas
+CREATE TABLE courts (
+  id BIGSERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  type TEXT,
+  description TEXT,
+  image_url TEXT,
+  open_hour TIME DEFAULT '08:00',
+  close_hour TIME DEFAULT '23:00',
+  created_at TIMESTAMP DEFAULT now()
+);
+
+-- Reservas
+CREATE TABLE reservations (
+  id BIGSERIAL PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id),
+  court_id BIGINT REFERENCES courts(id),
+  date DATE NOT NULL,
+  time_start TIME NOT NULL,
+  time_end TIME NOT NULL,
+  status TEXT DEFAULT 'pending',
+  created_at TIMESTAMP DEFAULT now()
+);
+
+-- Torneos (futuro)
+CREATE TABLE tournaments (
+  id BIGSERIAL PRIMARY KEY,
+  name TEXT,
+  description TEXT,
+  start_date DATE,
+  end_date DATE,
+  status TEXT DEFAULT 'upcoming',
+  created_at TIMESTAMP DEFAULT now()
+);
+
+-- Rankings (futuro)
+CREATE TABLE rankings (
+  id BIGSERIAL PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id),
+  tournament_id BIGINT REFERENCES tournaments(id),
+  points INT DEFAULT 0
+);
+
+🎨 Estilo y UI
+
+Diseño oscuro elegante con tonos verdes (#00F260) y grises oscuros.
+
+Componentes animados con Framer Motion.
+
+Uso de Shadcn/UI para botones, cards, inputs, tablas y diálogos.
+
+Notificaciones con react-toastify o useToast() de Shadcn.
+
+Íconos de Lucide React.
+
+🧠 Extras y Detalles Clave
+
+Barra superior fija con navegación: Inicio / Reservar / Mi Perfil / Admin.
+
+Layouts separados (UserLayout y AdminLayout).
+
+Control de acceso: si role = 'admin', redirigir al panel admin.
+
+Validaciones de horario (no reservar fuera del rango de la cancha).
+
+Mostrar disponibilidad dinámica por fecha/hora.
+
+Filtro por cancha o tipo de superficie.
+
+Estado visual de las reservas (pendiente / confirmada / cancelada).
+
+Responsive completo (celulares, tablets, escritorio).
+
+Código modular, escalable, limpio y comentado.
+
+🚀 Futuras Integraciones (dejar hooks o placeholders)
+
+usePayment() para conectar MercadoPago.
+
+useTournaments() para registrar resultados y rankings.
+
+useNotifications() para enviar recordatorios de reservas.
+
+API REST o endpoints con Supabase Functions para expandir funcionalidades.
