@@ -1,68 +1,50 @@
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Clock } from "lucide-react";
 
-interface CourtCardProps {
+type Props = {
   id: number;
   name: string;
-  type: string;
-  surface: "Césped" | "Cemento";
+  type: "Standard" | "Professional" | "Premium" | string;
+  surface: "Césped" | "Cemento" | string;
   image: string;
   description: string;
   openHour: string;
   closeHour: string;
-  available: boolean;
-}
+  available?: boolean;
+};
 
-export function CourtCard({
-  name,
-  type,
-  surface,
-  image,
-  description,
-  openHour,
-  closeHour,
-  available,
-}: CourtCardProps) {
+export function CourtCard(props: Props) {
+  const { name, type, surface, image, description, openHour, closeHour } = props;
+  const typeColor =
+    type === "Premium" ? "bg-yellow-500/20 text-yellow-300 border-yellow-500/30" :
+    type === "Professional" ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30" :
+    "bg-sky-500/20 text-sky-300 border-sky-500/30";
+
   return (
-    <Card className="overflow-hidden hover-elevate transition-all duration-300">
-      <div className="relative aspect-[4/3]">
+    <Card className="overflow-hidden">
+      <div className="aspect-video w-full overflow-hidden">
         <img
           src={image}
           alt={name}
-          className="w-full h-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+          loading="lazy"
         />
-        <Badge
-          className="absolute top-3 right-3"
-          variant={surface === "Césped" ? "default" : "secondary"}
-        >
-          {surface}
-        </Badge>
       </div>
-      
-      <div className="p-6">
-        <div className="mb-4">
-          <h3 className="font-bold text-xl mb-1">{name}</h3>
-          <p className="text-sm text-muted-foreground mb-3">{description}</p>
-          
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <div className="flex items-center gap-1">
-              <Clock className="w-4 h-4" />
-              <span>{openHour} - {closeHour}</span>
-            </div>
+
+      <div className="p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-lg font-semibold">{name}</h3>
+          <div className="flex gap-2">
+            <Badge className={`border ${typeColor}`}>{type}</Badge>
+            <Badge variant="outline">{surface}</Badge>
           </div>
         </div>
-        
-        <Button
-          className="w-full"
-          variant={available ? "default" : "secondary"}
-          disabled={!available}
-          data-testid={`button-view-availability-${name.toLowerCase().replace(/\s/g, "-")}`}
-        >
-          <Calendar className="mr-2 h-4 w-4" />
-          {available ? "Ver Disponibilidad" : "No Disponible"}
-        </Button>
+
+        <p className="text-sm text-muted-foreground">{description}</p>
+
+        <div className="text-xs text-muted-foreground">
+          Horario: {openHour} — {closeHour}
+        </div>
       </div>
     </Card>
   );
